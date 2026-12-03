@@ -738,11 +738,29 @@ function App() {
                     <stop stopColor="#f1748d" stopOpacity=".5" />
                     <stop offset="1" stopColor="#f1748d" stopOpacity="0" />
                   </linearGradient>
+                  <pattern id="lanyard-upi-pattern-left" width="52" height="25" patternUnits="userSpaceOnUse" patternTransform="translate(160 110) rotate(77) translate(-160 -12.5)">
+                    <image href="/assets/logoupisvg-white.png" x="1" y="6" width="13" height="13" opacity=".76" />
+                    <circle cx="25" cy="12.5" r="1.5" fill="#fff" fillOpacity=".76" />
+                    <image href="/assets/logoupisvg-white.png" x="38" y="6" width="13" height="13" opacity=".76" />
+                  </pattern>
+                  <pattern id="lanyard-upi-pattern-right" width="52" height="25" patternUnits="userSpaceOnUse" patternTransform="translate(160 110) rotate(103) translate(-160 -12.5)">
+                    <image href="/assets/logoupisvg-white.png" x="1" y="6" width="13" height="13" opacity=".76" />
+                    <circle cx="25" cy="12.5" r="1.5" fill="#fff" fillOpacity=".76" />
+                    <image href="/assets/logoupisvg-white.png" x="38" y="6" width="13" height="13" opacity=".76" />
+                  </pattern>
+                  <clipPath id="lanyard-left-branch-clip">
+                    <path d="M92-18h22c0 91 12 163 46 217l-5 33C110 175 92 87 92-18Z" />
+                  </clipPath>
+                  <clipPath id="lanyard-right-branch-clip">
+                    <path d="M206-18h22c0 105-18 193-63 250l-5-33c34-54 46-126 46-217Z" />
+                  </clipPath>
                 </defs>
                 <path
                   d="M92-18h22c0 91 12 163 46 217 34-54 46-126 46-217h22c0 105-18 193-63 250h-10C110 175 92 87 92-18Z"
                   fill="url(#lanyard-ribbon-gradient)"
                 />
+                <rect x="0" y="-20" width="320" height="260" fill="url(#lanyard-upi-pattern-left)" clipPath="url(#lanyard-left-branch-clip)" />
+                <rect x="0" y="-20" width="320" height="260" fill="url(#lanyard-upi-pattern-right)" clipPath="url(#lanyard-right-branch-clip)" />
                 <path
                   d="M101-10h5c0 84 12 156 44 213M219-10h-5c0 84-12 156-44 213"
                   fill="none"
