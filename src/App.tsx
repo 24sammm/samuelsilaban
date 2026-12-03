@@ -2,12 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import {
   AnimatePresence,
-  animate,
   motion,
-  useMotionValue,
   useReducedMotion,
-  useSpring,
-  useTransform,
 } from "framer-motion";
 import type { Variants } from "framer-motion";
 import {
@@ -17,6 +13,7 @@ import {
   socialLinks,
 } from "./data";
 import type { Project } from "./data";
+import LanyardBadge from "./components/ui/lanyard-badge";
 
 const categories = ["All", "GIS", "Web", "Data", "IoT"] as const;
 type FilterCategory = (typeof categories)[number];
@@ -531,23 +528,7 @@ function App() {
   const [selectedExperienceImage, setSelectedExperienceImage] = useState<{ src: string; alt: string } | null>(null);
   const [activeNav, setActiveNav] = useState("home");
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
-  const [isLanyardDragging, setIsLanyardDragging] = useState(false);
   const reduceMotion = useReducedMotion();
-  const lanyardTiltX = useSpring(useMotionValue(0), { stiffness: 105, damping: 17, mass: 0.9 });
-  const lanyardTiltY = useSpring(useMotionValue(0), { stiffness: 105, damping: 17, mass: 0.9 });
-  const lanyardSwing = useMotionValue(0);
-  const lanyardSwingSpring = useSpring(lanyardSwing, { stiffness: 74, damping: 8, mass: 1.15 });
-  const lanyardPull = useMotionValue(0);
-  const lanyardPullSpring = useSpring(lanyardPull, { stiffness: 68, damping: 8.5, mass: 1.1 });
-  const lanyardRibbonStretch = useTransform(lanyardPullSpring, (pull) => 1 + pull / 255);
-  const lanyardDrag = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    startRotation: number;
-    startPull: number;
-    moved: boolean;
-  } | null>(null);
   const visibleProjects = projects.filter((project) =>
     activeFilter === "All"
       ? true
@@ -556,62 +537,6 @@ function App() {
 
   const handleNavClick = (id: string) => setActiveNav(id);
   const closeExperienceImage = useCallback(() => setSelectedExperienceImage(null), []);
-  const handleLanyardPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (reduceMotion || lanyardDrag.current) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
-    lanyardTiltX.set(vertical * -9);
-    lanyardTiltY.set(horizontal * 13);
-  };
-  const resetLanyardTilt = () => {
-    lanyardTiltX.set(0);
-    lanyardTiltY.set(0);
-  };
-  const handleLanyardPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    lanyardSwing.stop();
-    lanyardDrag.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startRotation: lanyardSwing.get(),
-      startPull: lanyardPullSpring.get(),
-      moved: false,
-    };
-    setIsLanyardDragging(true);
-  };
-  const handleLanyardDragMove = (event: PointerEvent<HTMLDivElement>) => {
-    const drag = lanyardDrag.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const delta = event.clientX - drag.startX;
-    const verticalDelta = event.clientY - drag.startY;
-    if (Math.hypot(delta, verticalDelta) > 3) drag.moved = true;
-    lanyardSwing.set(Math.max(-36, Math.min(36, drag.startRotation + delta * 0.72)));
-    lanyardPull.set(Math.max(0, Math.min(170, drag.startPull + verticalDelta)));
-  };
-  const finishLanyardPointer = (event: PointerEvent<HTMLDivElement>, allowShake: boolean) => {
-    const drag = lanyardDrag.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    lanyardDrag.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    setIsLanyardDragging(false);
-    lanyardPull.set(0);
-
-    if (allowShake && !drag.moved && !reduceMotion) {
-      lanyardSwing.stop();
-      animate(lanyardSwing, [lanyardSwing.get(), -23, 18, -12, 7, 0], {
-        duration: 1.35,
-        ease: "easeOut",
-      });
-      return;
-    }
-    lanyardSwing.set(0);
-  };
 
   return (
     <div className="site-shell">
@@ -710,97 +635,65 @@ function App() {
             </motion.div>
           </div>
 
+          <div className="hero-art" aria-hidden="true" />
           <motion.div
-            className="hero-art"
-            initial={{ scale: 0.97 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            onPointerMove={handleLanyardDragMove}
-            onPointerLeave={resetLanyardTilt}
+            className="hero-lanyard-layer"
+            initial={{ opacity: 0, y: reduceMotion ? -40 : -96 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              opacity: { duration: 0.7, delay: 0.12 },
+              y: { duration: 3.4, delay: 0.2, ease: [0.42, 0, 0.58, 1] },
+            }}
           >
-            <motion.div
-              className="lanyard-swing"
-              style={{ rotate: lanyardSwingSpring, rotateX: lanyardTiltX, rotateY: lanyardTiltY }}
-            >
-              <motion.svg
-                className="lanyard-ribbon"
-                viewBox="0 0 320 260"
-                aria-hidden="true"
-                style={{ scaleY: lanyardRibbonStretch }}
-              >
-                <defs>
-                  <linearGradient id="lanyard-ribbon-gradient" x1="86" y1="0" x2="233" y2="230" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#74182e" />
-                    <stop offset=".48" stopColor="#d52d51" />
-                    <stop offset="1" stopColor="#521323" />
-                  </linearGradient>
-                  <linearGradient id="lanyard-edge-gradient" x1="106" y1="0" x2="215" y2="220" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#f1748d" stopOpacity=".5" />
-                    <stop offset="1" stopColor="#f1748d" stopOpacity="0" />
-                  </linearGradient>
-                  <pattern id="lanyard-upi-pattern-left" width="52" height="25" patternUnits="userSpaceOnUse" patternTransform="translate(160 110) rotate(77) translate(-160 -12.5)">
-                    <image href="/assets/logoupisvg-white.png" x="1" y="6" width="13" height="13" opacity=".76" />
-                    <circle cx="25" cy="12.5" r="1.5" fill="#fff" fillOpacity=".76" />
-                    <image href="/assets/logoupisvg-white.png" x="38" y="6" width="13" height="13" opacity=".76" />
-                  </pattern>
-                  <pattern id="lanyard-upi-pattern-right" width="52" height="25" patternUnits="userSpaceOnUse" patternTransform="translate(160 110) rotate(103) translate(-160 -12.5)">
-                    <image href="/assets/logoupisvg-white.png" x="1" y="6" width="13" height="13" opacity=".76" />
-                    <circle cx="25" cy="12.5" r="1.5" fill="#fff" fillOpacity=".76" />
-                    <image href="/assets/logoupisvg-white.png" x="38" y="6" width="13" height="13" opacity=".76" />
-                  </pattern>
-                  <clipPath id="lanyard-left-branch-clip">
-                    <path d="M92-18h22c0 91 12 163 46 217l-5 33C110 175 92 87 92-18Z" />
-                  </clipPath>
-                  <clipPath id="lanyard-right-branch-clip">
-                    <path d="M206-18h22c0 105-18 193-63 250l-5-33c34-54 46-126 46-217Z" />
-                  </clipPath>
-                </defs>
-                <path
-                  d="M92-18h22c0 91 12 163 46 217 34-54 46-126 46-217h22c0 105-18 193-63 250h-10C110 175 92 87 92-18Z"
-                  fill="url(#lanyard-ribbon-gradient)"
-                />
-                <rect x="0" y="-20" width="320" height="260" fill="url(#lanyard-upi-pattern-left)" clipPath="url(#lanyard-left-branch-clip)" />
-                <rect x="0" y="-20" width="320" height="260" fill="url(#lanyard-upi-pattern-right)" clipPath="url(#lanyard-right-branch-clip)" />
-                <path
-                  d="M101-10h5c0 84 12 156 44 213M219-10h-5c0 84-12 156-44 213"
-                  fill="none"
-                  stroke="url(#lanyard-edge-gradient)"
-                  strokeWidth="2"
-                />
-                <path d="M112 12h96" stroke="#f8a0b0" strokeOpacity=".2" strokeDasharray="2 7" />
-              </motion.svg>
-              <motion.div className="lanyard-clip-pull" style={{ y: lanyardPullSpring }}>
-                <div className="lanyard-clip" aria-hidden="true">
-                  <span className="lanyard-clip-ring" />
-                  <span className="lanyard-clip-base" />
+            <LanyardBadge
+              className="lanyard-badge-scene"
+              height="640px"
+              cardWidth={220}
+              anchorX={0.73}
+              flipButton={false}
+              title="Samuel Silaban"
+              subtitle="GIS & WEB DEVELOPER · UPI"
+              name="Samuel Silaban"
+              role="GIS / WEB DEVELOPER"
+              strapText="Samuel Silaban"
+              strapLabel="GIS / WEB / SPATIAL DATA"
+              strapColor="#e0234e"
+              inkColor="#fff8f1"
+              cardColor="#eee8dd"
+              front={
+                <div className="lanyard-pass-front">
+                  <span className="lanyard-pass-kicker mono">Universitas Pendidikan Indonesia</span>
+                  <img className="lanyard-pass-photo" src="/assets/samuelsilaban.png" alt="Samuel Silaban" />
+                  <div className="lanyard-pass-name">
+                    <span>Samuel</span>
+                    <span>Silaban</span>
+                  </div>
+                  <span className="lanyard-pass-role mono">GIS & WEB DEVELOPER</span>
+                  <span className="lanyard-pass-footer mono">SERANG, BANTEN</span>
                 </div>
-              </motion.div>
-              <motion.div className="lanyard-card-pull" style={{ y: lanyardPullSpring }}>
-                <div
-                  className={`lanyard-id-card${isLanyardDragging ? " is-dragging" : ""}`}
-                  onPointerDown={handleLanyardPointerDown}
-                  onPointerMove={handleLanyardPointerMove}
-                  onPointerUp={(event) => finishLanyardPointer(event, true)}
-                  onPointerCancel={(event) => finishLanyardPointer(event, false)}
-                >
-                  <div className="lanyard-card-top">
-                    <span className="mono">PORTFOLIO PASS</span>
-                    <span className="lanyard-card-code mono">SS / 01</span>
+              }
+              back={
+                <div className="lanyard-pass-back">
+                  <span className="lanyard-back-kicker mono">SAMUEL SILABAN · PROFILE</span>
+                  <span className="lanyard-back-heading">FIELD<br />NOTES</span>
+                  <div className="lanyard-back-details">
+                    <div className="lanyard-back-item">
+                      <span className="mono">FOCUS</span>
+                      <strong>GIS & Spatial Analysis<br />Interactive WebGIS</strong>
+                    </div>
+                    <div className="lanyard-back-item">
+                      <span className="mono">STACK</span>
+                      <strong>ArcGIS Pro · Leaflet<br />React · Python</strong>
+                    </div>
+                    <div className="lanyard-back-item">
+                      <span className="mono">BASE</span>
+                      <strong>Serang, Banten</strong>
+                    </div>
                   </div>
-                  <div className="lanyard-photo">
-                    <img src="/assets/samuelsilaban.png" alt="Portrait of Samuel Silaban" />
-                  </div>
-                  <div className="lanyard-card-name">
-                    <h2>Samuel<br />Silaban</h2>
-                    <p className="mono">GIS & WEB DEVELOPER</p>
-                  </div>
-                  <div className="lanyard-card-footer">
-                    <span>SPATIAL DATA</span>
-                    <span>INDONESIA</span>
-                  </div>
+                  <span className="lanyard-back-footer mono">GIS / WEB / SPATIAL DATA</span>
                 </div>
-              </motion.div>
-            </motion.div>
+              }
+            />
           </motion.div>
           <a className="scroll-cue mono" href="#about">SCROLL TO EXPLORE <span>↓</span></a>
         </section>
