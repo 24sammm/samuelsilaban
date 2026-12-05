@@ -116,11 +116,17 @@ function makeStrap(
 
   ctx.setTransform(0, dpr, -dpr, 0, canvas.width, 0)
   const fabric = ctx.createLinearGradient(0, 0, 0, width)
-  fabric.addColorStop(0, opts.color)
-  fabric.addColorStop(0.5, opts.color)
-  fabric.addColorStop(1, opts.color)
-  ctx.fillStyle = fabric
+  fabric.addColorStop(0, "rgba(0,0,0,0.24)")
+  fabric.addColorStop(0.18, "rgba(255,255,255,0.04)")
+  fabric.addColorStop(0.5, "rgba(255,255,255,0.2)")
+  fabric.addColorStop(0.82, "rgba(255,255,255,0.04)")
+  fabric.addColorStop(1, "rgba(0,0,0,0.28)")
+  ctx.fillStyle = opts.color
   ctx.fillRect(0, 0, length, width)
+  ctx.fillStyle = fabric
+  ctx.globalAlpha = 0.8
+  ctx.fillRect(0, 0, length, width)
+  ctx.globalAlpha = 1
   ctx.strokeStyle = ctx.fillStyle = opts.ink
 
   if (!opts.plain) {
@@ -129,40 +135,45 @@ function makeStrap(
     ctx.rect(0, 0, length, width)
     ctx.clip()
     ctx.textBaseline = "middle"
-    const scriptFont = `400 ${Math.round(width * 0.48)}px "Segoe Script", "Brush Script MT", cursive`
-    const labelFont = `700 ${Math.round(width * 0.34)}px "JetBrains Mono", monospace`
-    ctx.font = scriptFont
-    const scriptWidth = ctx.measureText(opts.text).width
+    const textFont = `700 ${Math.max(5, Math.round(width * 0.29))}px "JetBrains Mono", monospace`
+    const labelFont = `500 ${Math.max(4, Math.round(width * 0.2))}px "JetBrains Mono", monospace`
+    const displayText = opts.text.toUpperCase()
+    ctx.font = textFont
+    const textWidth = ctx.measureText(displayText).width
     ctx.font = labelFont
-    const labelWidth = ctx.measureText(opts.label).width
-    const gap = width * 0.6
-    let x = width * 0.4
-    let flip = 1
+    const labelWidth = ctx.measureText(opts.label.toUpperCase()).width
+    const gap = width * 0.85
+    let x = width * 0.8
     while (x < length) {
       ctx.globalAlpha = 0.34
-      drawMandala(ctx, x + width * 1.3, width * (0.5 + flip * 0.28), width * 1.35)
+      ctx.beginPath()
+      ctx.moveTo(x, width * 0.5)
+      ctx.lineTo(x + width * 0.2, width * 0.3)
+      ctx.lineTo(x + width * 0.4, width * 0.5)
+      ctx.lineTo(x + width * 0.2, width * 0.7)
+      ctx.closePath()
+      ctx.fill()
       ctx.globalAlpha = 0.95
-      ctx.font = scriptFont
-      ctx.fillText(opts.text, x, width * 0.52)
-      x += scriptWidth + gap
-      if (opts.label) {
-        ctx.font = labelFont
-        ctx.fillText(`-  ${opts.label}  -`, x, width * 0.53)
-        x += labelWidth + ctx.measureText("-    -").width + gap
-      }
-      flip = -flip
+      ctx.font = textFont
+      ctx.fillText(displayText, x + width * 0.65, width * 0.38)
+      ctx.font = labelFont
+      ctx.globalAlpha = 0.68
+      ctx.fillText(opts.label.toUpperCase(), x + width * 0.65, width * 0.68)
+      x += Math.max(textWidth, labelWidth) + gap
     }
     ctx.restore()
   }
 
-  ctx.globalAlpha = 0.35
-  ctx.lineWidth = 1
+  ctx.globalAlpha = 0.38
+  ctx.lineWidth = Math.max(0.7, width * 0.035)
+  ctx.setLineDash([width * 0.12, width * 0.15])
   ctx.beginPath()
   ctx.moveTo(0, 1.5)
   ctx.lineTo(length, 1.5)
   ctx.moveTo(0, width - 1.5)
   ctx.lineTo(length, width - 1.5)
   ctx.stroke()
+  ctx.setLineDash([])
   return canvas
 }
 
