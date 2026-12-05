@@ -638,11 +638,10 @@ function App() {
           <div className="hero-art" aria-hidden="true" />
           <motion.div
             className="hero-lanyard-layer"
-            initial={{ opacity: 0, y: reduceMotion ? -40 : -96 }}
+            initial={{ opacity: 0 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              opacity: { duration: 0.7, delay: 0.12 },
-              y: { duration: 3.4, delay: 0.2, ease: [0.42, 0, 0.58, 1] },
+              opacity: { duration: reduceMotion ? 0 : 0.35, delay: 0.08 },
             }}
           >
             <LanyardBadge
@@ -657,19 +656,22 @@ function App() {
               role="GIS / WEB DEVELOPER"
               strapText="Samuel Silaban"
               strapLabel="GIS / WEB / SPATIAL DATA"
-              strapColor="#e0234e"
-              inkColor="#fff8f1"
+              strapColor="#741b36"
+              inkColor="#ffe3e9"
               cardColor="#eee8dd"
               front={
                 <div className="lanyard-pass-front">
-                  <span className="lanyard-pass-kicker mono">Universitas Pendidikan Indonesia</span>
+                  <div className="lanyard-pass-header">
+                    <span className="lanyard-pass-monogram">SS</span>
+                    <span className="lanyard-pass-kicker mono">UNIVERSITAS PENDIDIKAN INDONESIA<small>PROFILE / GIS & WEB</small></span>
+                  </div>
                   <img className="lanyard-pass-photo" src="/assets/samuelsilaban.png" alt="Samuel Silaban" />
                   <div className="lanyard-pass-name">
                     <span>Samuel</span>
                     <span>Silaban</span>
                   </div>
-                  <span className="lanyard-pass-role mono">GIS & WEB DEVELOPER</span>
-                  <span className="lanyard-pass-footer mono">SERANG, BANTEN</span>
+                  <span className="lanyard-pass-role"><i />GIS & WEB DEVELOPER</span>
+                  <span className="lanyard-pass-footer mono"><span>SPATIAL DATA · DIGITAL EXPERIENCES</span><b>UPI</b></span>
                 </div>
               }
               back={
