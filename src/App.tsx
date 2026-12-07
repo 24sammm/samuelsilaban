@@ -9,6 +9,7 @@ import type { Variants } from "framer-motion";
 import {
   experience,
   projects,
+  recognitions,
   skillGroups,
   socialLinks,
 } from "./data";
@@ -550,6 +551,7 @@ function App() {
             ["projects", "Projects"],
             ["skills", "Skills"],
             ["experience", "Experience"],
+            ["recognition", "Awards"],
           ].map(([id, label]) => (
             <a
               href={`#${id}`}
@@ -821,6 +823,46 @@ function App() {
                   )}
                 </div>
                 <span className="experience-number mono">0{index + 1}</span>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section className="recognition-section section-wrap" id="recognition">
+          <Reveal className="section-topline">
+            <SectionHeading index="05" label="MILESTONES & RECOGNITION" title="Awards & certificates." />
+            <p>Selected milestones from research, competition, internship, and campus life.</p>
+          </Reveal>
+          <div className="recognition-grid">
+            {recognitions.map((item, index) => (
+              <Reveal key={item.image} delay={index * 0.05}>
+                <button
+                  className="recognition-card"
+                  type="button"
+                  onClick={() => item.format === "pdf"
+                    ? window.open(item.image, "_blank", "noopener,noreferrer")
+                    : setSelectedExperienceImage({ src: item.image, alt: item.alt })}
+                  aria-label={`${item.format === "pdf" ? "Open" : "View"} certificate: ${item.title}`}
+                >
+                  <span className="recognition-image-wrap">
+                    {item.format === "pdf" ? (
+                      <span className="recognition-pdf-preview" aria-hidden="true">
+                        <b>PDF</b>
+                        <span className="mono">PYTHON CERTIFICATE</span>
+                        <small>OPEN DOCUMENT ↗</small>
+                      </span>
+                    ) : (
+                      <img src={item.image} alt="" loading="lazy" />
+                    )}
+                    <span className="recognition-view mono">VIEW CERTIFICATE <Icon name="arrow" /></span>
+                  </span>
+                  <span className="recognition-copy">
+                    <span className="recognition-meta mono"><span>{item.year}</span><span>0{index + 1}</span></span>
+                    <span className="recognition-title">{item.title}</span>
+                    <span className="recognition-issuer">{item.issuer}</span>
+                    <span className="recognition-note">{item.note}</span>
+                  </span>
+                </button>
               </Reveal>
             ))}
           </div>
