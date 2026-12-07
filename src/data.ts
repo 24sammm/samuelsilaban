@@ -87,6 +87,60 @@ export const projects: Project[] = [
   },
 ];
 
+export interface Recognition {
+  title: string;
+  issuer: string;
+  year: string;
+  note: string;
+  image: string;
+  alt: string;
+  format?: "pdf";
+}
+
+export const recognitions: Recognition[] = [
+  {
+    title: "Conference Presenter",
+    issuer: "Indonesian Conference of Maritime · UPI",
+    year: "2025",
+    note: "Pemakalah · INCOMA 2025",
+    image: "/assets/(138-217) Pemakalah INCOMA 2025.zip - 123.png",
+    alt: "INCOMA 2025 presenter certificate for Samuel Silaban",
+  },
+  {
+    title: "4th Place · ASIK V",
+    issuer: "Ajang Kompetisi Sistem Informasi Kelautan · UPI",
+    year: "2025",
+    note: "Team achievement · 27 November 2025",
+    image: "/assets/4th ASIK.png",
+    alt: "ASIK V fourth place certificate listing Samuel Silaban and teammates",
+  },
+  {
+    title: "KKP Internship Program",
+    issuer: "Ministry of Marine Affairs and Fisheries",
+    year: "2026",
+    note: "Program completion · February–May 2026",
+    image: "/assets/Sertifikat KKP.jpeg",
+    alt: "KKP internship completion certificate for Samuel Silaban",
+  },
+  {
+    title: "Commission IV Representative Council",
+    issuer: "HIMATASKA · UPI Serang",
+    year: "2024–2025",
+    note: "Organization service recognition",
+    image: "/assets/SertifHimpunan.jpg",
+    alt: "HIMATASKA Representative Council certificate for Samuel Silaban",
+  },
+  {
+    title: "Python Certificate",
+    issuer: "TheCampster",
+    year: "2025",
+    note: "Python course certificate · PDF",
+    image: "/assets/Serti_python_Samuel Silaban.pdf",
+    alt: "Python certificate issued through TheCampster",
+    format: "pdf",
+  },
+];
+
 export interface SkillTool {
   name: string;
   logo: string;
@@ -248,9 +302,6 @@ export const experience: Experience[] = [
       "HIMATASKA · Marine Information Systems Student Association, UPI Serang",
     description: [
       "Served as a member of Commission IV on the HIMATASKA representative council and took part in academic activities and soft-skill development in marine studies.",
-    ],
-    images: [
-      { src: "/assets/SertifHimpunan.jpg", alt: "HIMATASKA organization certificate" },
     ],
   },
 ];
